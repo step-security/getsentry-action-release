@@ -5,8 +5,8 @@
   "action_type": "composite",
   "upstream": {
     "repository": "getsentry/action-release",
-    "synced_tag": "v3.7.2",
-    "synced_commit": "e6703d0b00208e0b3687ba660d18ab5af7892821",
+    "synced_tag": "v3.9.1",
+    "synced_commit": "2e505a70ff06dac263413242aa3617fec90134e5",
     "archived": false
   }
 }

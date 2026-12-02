@@ -89252,8 +89252,13 @@ module.exports = Client
 "use strict";
 
 
+<<<<<<< 29b3cd3ba6037bc74216eb5a0ce9639941d15917
 const buffer = __nccwpck_require__(4573)
 const Dispatcher = __nccwpck_require__(30883)
+=======
+const buffer = __nccwpck_require__(72254)
+const Dispatcher = __nccwpck_require__(87781)
+>>>>>>> f5377444346ca5842b6e0fb86f93ea9423cfb973
 const {
   ClientDestroyedError,
   ClientClosedError,
@@ -95689,9 +95694,15 @@ module.exports = {
 
 "use strict";
 
+<<<<<<< 29b3cd3ba6037bc74216eb5a0ce9639941d15917
 const buffer = __nccwpck_require__(4573)
 const { Transform } = __nccwpck_require__(57075)
 const { isASCIINumber, isValidLastEventId } = __nccwpck_require__(94811)
+=======
+const buffer = __nccwpck_require__(72254)
+const { Transform } = __nccwpck_require__(84492)
+const { isASCIINumber, isValidLastEventId } = __nccwpck_require__(8865)
+>>>>>>> f5377444346ca5842b6e0fb86f93ea9423cfb973
 
 /**
  * @type {number[]} BOM
@@ -96272,6 +96283,7 @@ module.exports = {
 "use strict";
 
 
+<<<<<<< 29b3cd3ba6037bc74216eb5a0ce9639941d15917
 const { pipeline } = __nccwpck_require__(57075)
 const { fetching } = __nccwpck_require__(54398)
 const { makeRequest } = __nccwpck_require__(9967)
@@ -96284,6 +96296,20 @@ const { delay } = __nccwpck_require__(94811)
 const { kEnumerableProperty } = __nccwpck_require__(3440)
 const { environmentSettingsObject } = __nccwpck_require__(73168)
 const { getGlobalDispatcher } = __nccwpck_require__(32581)
+=======
+const { pipeline } = __nccwpck_require__(84492)
+const { fetching } = __nccwpck_require__(85170)
+const { makeRequest } = __nccwpck_require__(20610)
+const { webidl } = __nccwpck_require__(44890)
+const { EventSourceStream } = __nccwpck_require__(24185)
+const { parseMIMEType } = __nccwpck_require__(17704)
+const { createFastMessageEvent } = __nccwpck_require__(55033)
+const { isNetworkError } = __nccwpck_require__(12583)
+const { delay } = __nccwpck_require__(8865)
+const { kEnumerableProperty } = __nccwpck_require__(83983)
+const { environmentSettingsObject } = __nccwpck_require__(1310)
+const { getGlobalDispatcher } = __nccwpck_require__(21892)
+>>>>>>> f5377444346ca5842b6e0fb86f93ea9423cfb973
 
 let experimentalWarned = false
 
@@ -110073,6 +110099,8 @@ const telemetry_1 = __nccwpck_require__(31712);
         const environment = options.getEnvironment();
         const inject = options.getBooleanOption('inject', true);
         const sourcemaps = options.getSourcemaps();
+        const sourcemapPaths = sourcemaps.flatMap(entry => entry.paths);
+        const debugFiles = options.getDebugFiles();
         const dist = options.getDist();
         const shouldFinalize = options.getBooleanOption('finalize', true);
         const ignoreMissing = options.getBooleanOption('ignore_missing', false);
@@ -110080,7 +110108,7 @@ const telemetry_1 = __nccwpck_require__(31712);
         const deployStartedAtOption = options.getStartedAt();
         const setCommitsOption = options.getSetCommitsOption();
         const projects = options.getProjects();
-        const urlPrefix = options.getUrlPrefixOption();
+        const stripPrefix = options.getStripPrefix();
         const stripCommonPrefix = options.getBooleanOption('strip_common_prefix', false);
         const release = yield options.getRelease();
         if (projects.length === 1) {
@@ -110112,33 +110140,43 @@ const telemetry_1 = __nccwpck_require__(31712);
                 }
             }));
         }
-        Sentry.setTag('sourcemaps', sourcemaps.length > 0);
+        Sentry.setTag('sourcemaps', sourcemapPaths.length > 0);
         Sentry.setTag('inject', inject);
-        if (sourcemaps.length) {
+        if (sourcemapPaths.length) {
+            const ext = options.getSourcemapExtensions();
+            Sentry.setTag('sourcemaps-ext', ext.length ? ext.join(',') : 'default');
             if (inject) {
                 yield (0, telemetry_1.traceStep)('inject-debug-ids', () => __awaiter(void 0, void 0, void 0, function* () {
                     core.debug(`Injecting Debug IDs`);
                     // Unfortunately, @sentry/cli does not yet have an alias for inject
-                    yield (0, cli_1.getCLI)().execute(['sourcemaps', 'inject', ...sourcemaps], true);
+                    yield (0, cli_1.getCLI)().execute(['sourcemaps', 'inject', ...sourcemapPaths], true);
                 }));
             }
             yield (0, telemetry_1.traceStep)('upload-sourcemaps', () => __awaiter(void 0, void 0, void 0, function* () {
                 core.debug(`Adding sourcemaps`);
                 const sourceMapsOptions = {
                     include: sourcemaps,
+                    ext,
                     dist,
+                    stripPrefix,
                     stripCommonPrefix,
                 };
-                // only set the urlPrefix if it's not empty
-                if (urlPrefix) {
-                    sourceMapsOptions.urlPrefix = urlPrefix;
-                }
                 // sentry-cli supports multiple projects, but only uploads sourcemaps for the
                 // first project so we need to upload sourcemaps for each project individually
                 yield Promise.all(projects.map((project) => __awaiter(void 0, void 0, void 0, function* () {
                     return (0, cli_1.getCLI)().uploadSourceMaps(release, Object.assign(Object.assign({}, sourceMapsOptions), { projects: [project] }));
                 })));
                 Sentry.setTag('sourcemaps-uploaded', true);
+            }));
+        }
+        Sentry.setTag('debug-files', debugFiles.length > 0);
+        if (debugFiles.length) {
+            yield (0, telemetry_1.traceStep)('upload-debug-files', () => __awaiter(void 0, void 0, void 0, function* () {
+                core.debug(`Uploading debug files`);
+                // Debug files belong to a project, not a release, so upload them for each project
+                for (const project of projects) {
+                    yield (0, cli_1.getCLI)().execute(['debug-files', 'upload', '--project', project, ...debugFiles], true);
+                }
             }));
         }
         if (environment) {
@@ -110223,10 +110261,18 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", ({ value: true }));
+<<<<<<< 29b3cd3ba6037bc74216eb5a0ce9639941d15917
 exports.getWorkingDirectory = exports.getUrlPrefixOption = exports.getProjects = exports.checkEnvironmentVariables = exports.getSetCommitsManualOptions = exports.getSetCommitsOption = exports.getBooleanOption = exports.getDist = exports.getSourcemaps = exports.getStartedAt = exports.getEnvironment = exports.getRelease = void 0;
 const core = __importStar(__nccwpck_require__(37484));
 const path_1 = __importDefault(__nccwpck_require__(16928));
 const cli_1 = __nccwpck_require__(95581);
+=======
+exports.getStripPrefix = exports.getWorkingDirectory = exports.getProjects = exports.checkEnvironmentVariables = exports.getSetCommitsManualOptions = exports.getSetCommitsOption = exports.getBooleanOption = exports.getDist = exports.getSourcemapExtensions = exports.getDebugFiles = exports.getSourcemaps = exports.getStartedAt = exports.getEnvironment = exports.getRelease = void 0;
+const core = __importStar(__nccwpck_require__(42186));
+const fs_1 = __nccwpck_require__(57147);
+const path_1 = __importDefault(__nccwpck_require__(71017));
+const cli_1 = __nccwpck_require__(56733);
+>>>>>>> f5377444346ca5842b6e0fb86f93ea9423cfb973
 /**
  * Get the release version string from parameter or propose one.
  * @throws
@@ -110242,8 +110288,8 @@ const getRelease = () => __awaiter(void 0, void 0, void 0, function* () {
     if (releaseOption || versionOption) {
         // Prefer `release` over the deprecated `version`
         release = releaseOption ? releaseOption : versionOption;
-        // If users pass `${{ github.ref }}, strip the unwanted `refs/tags` prefix
-        release = release.replace(/^(refs\/tags\/)/, '');
+        // If users pass `${{ github.ref }}`, strip the `refs/tags/` or `refs/heads/` prefix
+        release = release.replace(/^refs\/(?:tags|heads)\//, '');
     }
     else {
         core.debug('Release version not provided, proposing one...');
@@ -110296,18 +110342,54 @@ const getStartedAt = () => {
     return outputTimestamp;
 };
 exports.getStartedAt = getStartedAt;
+const splitList = (input) => input.split(/\s+/).filter(Boolean);
+const expandSourcemapsEntry = (entry) => {
+    // Keep existing paths as-is, e.g. framework route folders like `[slug]` look like globs.
+    if (!/[*?[\]{}]/.test(entry) || (0, fs_1.existsSync)(entry)) {
+        return [entry];
+    }
+    const matches = (0, fs_1.globSync)(entry);
+    if (!matches.length) {
+        core.warning(`No files match the sourcemaps pattern "${entry}".`);
+    }
+    return matches;
+};
 /**
  * Source maps are optional, but there may be several as a space-separated list.
- * @returns string[]
+ * Entries with glob patterns (e.g. `build/*.map`) are expanded to the matching paths.
+ * `url_prefix` takes one prefix for all entries, or one prefix per entry in the same order.
+ * @throws when several prefixes are given and their count does not match the sourcemaps entries.
  */
 const getSourcemaps = () => {
-    const sourcemapsOption = core.getInput('sourcemaps');
-    if (!sourcemapsOption) {
-        return [];
+    const entries = splitList(core.getInput('sourcemaps'));
+    const prefixes = splitList(core.getInput('url_prefix'));
+    if (prefixes.length > 1 && prefixes.length !== entries.length) {
+        throw new Error('When `url_prefix` has multiple values, each `sourcemaps` entry must have exactly one prefix');
     }
-    return sourcemapsOption.split(' ');
+    return entries.map((entry, index) => {
+        const urlPrefix = prefixes.length > 1 ? prefixes[index] : prefixes[0];
+        return Object.assign({ paths: expandSourcemapsEntry(entry) }, (urlPrefix && { urlPrefix }));
+    });
 };
 exports.getSourcemaps = getSourcemaps;
+/**
+ * Debug files are optional, but there may be several as a whitespace-separated list.
+ * Paths cannot contain spaces.
+ * @returns string[]
+ */
+const getDebugFiles = () => {
+    return core
+        .getInput('debug_files')
+        .split(/\s+/)
+        .filter(file => file.length > 0);
+};
+exports.getDebugFiles = getDebugFiles;
+/**
+ * File extensions that sentry-cli scans when it uploads source maps from a directory.
+ * An empty list keeps the sentry-cli defaults.
+ */
+const getSourcemapExtensions = () => splitList(core.getInput('ext'));
+exports.getSourcemapExtensions = getSourcemapExtensions;
 /**
  * Dist is optional, but should be a string when provided.
  * @returns string
@@ -110406,10 +110488,6 @@ const getProjects = () => {
     return [project];
 };
 exports.getProjects = getProjects;
-const getUrlPrefixOption = () => {
-    return core.getInput('url_prefix');
-};
-exports.getUrlPrefixOption = getUrlPrefixOption;
 const getWorkingDirectory = () => {
     // The action runs inside `github.action_path` and as such
     // doesn't automatically have access to the user's git
@@ -110417,6 +110495,10 @@ const getWorkingDirectory = () => {
     return path_1.default.join(process.env.GITHUB_WORKSPACE || '', core.getInput('working_directory'));
 };
 exports.getWorkingDirectory = getWorkingDirectory;
+const getStripPrefix = () => {
+    return splitList(core.getInput('strip_prefix'));
+};
+exports.getStripPrefix = getStripPrefix;
 
 
 /***/ }),
@@ -117882,7 +117964,11 @@ const BROWSER_PAGELOAD_SPAN_OP="pageload",BROWSER_NAVIGATION_SPAN_OP="navigation
 /***/ ((module) => {
 
 "use strict";
+<<<<<<< 29b3cd3ba6037bc74216eb5a0ce9639941d15917
 module.exports = /*#__PURE__*/JSON.parse('{"name":"action-release","version":"3.7.2","private":true,"description":"GitHub Action for creating a release on Sentry","main":"dist/index.js","scripts":{"all":"yarn run format && yarn run lint && yarn run build && yarn test","build":"ncc build src/main.ts -e @sentry/cli","format":"prettier --write **/*.ts **/*.md","format-check":"prettier --check **/*.ts **/*.md","lint":"eslint src/**/*.ts","start":"node dist/index.js","test":"jest"},"repository":{"type":"git","url":"git+https://github.com/step-security/getsentry-action-release.git"},"keywords":["actions","sentry","release"],"author":"step-security","license":"Apache-2.0","dependencies":{"@actions/core":"^2.0.3","@sentry/cli":"^2.58.6","@sentry/node":"^10.71.0"},"devDependencies":{"@types/jest":"^29.5.6","@types/node":"^24.0.0","@typescript-eslint/parser":"^7.0.0","@vercel/ncc":"^0.38.4","eslint":"^8.52.0","eslint-plugin-github":"^4.10.1","eslint-plugin-jest":"^27.4.3","jest":"^29.7.0","jest-circus":"^29.7.0","prettier":"^3.0.3","ts-jest":"^29.1.1","typescript":"^5.2.2"},"volta":{"node":"24.22.1","yarn":"1.22.4"}}');
+=======
+module.exports = JSON.parse('{"name":"action-release","version":"3.9.1","private":true,"description":"GitHub Action for creating a release on Sentry","main":"dist/index.js","scripts":{"all":"yarn run format && yarn run lint && yarn run build && yarn test","build":"ncc build src/main.ts -e @sentry/cli","format":"prettier --write **/*.ts **/*.md","format-check":"prettier --check **/*.ts **/*.md","lint":"eslint src/**/*.ts","set-docker-tag":"./scripts/set-docker-tag.sh","start":"node dist/index.js","test":"vitest run"},"repository":{"type":"git","url":"git+https://github.com/getsentry/action-release.git"},"keywords":["actions","sentry","release"],"author":"Sentry","license":"MIT","dependencies":{"@actions/core":"^2.0.3","@sentry/cli":"^2.58.6","@sentry/node":"^10.71.0"},"devDependencies":{"@types/node":"^24.0.0","@typescript-eslint/parser":"^6.9.0","@vercel/ncc":"^0.38.1","eslint":"^8.52.0","eslint-plugin-github":"^4.10.1","js-yaml":"^4.3.2","prettier":"^3.0.3","typescript":"^5.2.2","vite":"^8.3.6","vitest":"^5.1.0"},"resolutions":{"**/@istanbuljs/load-nyc-config/js-yaml":"3.15.2"},"volta":{"node":"24.22.3","yarn":"1.22.4"}}');
+>>>>>>> f5377444346ca5842b6e0fb86f93ea9423cfb973
 
 /***/ })
 
