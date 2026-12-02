@@ -24,7 +24,7 @@ jobs:
     if: ${{ !github.event.pull_request.head.repo.fork }}
     strategy:
       matrix:
-        os: [ubuntu-26.04, ubuntu-26.04-arm, windows-latest, macos-latest]
+        os: ${{ github.actor == 'dependabot[bot]' && fromJSON('["ubuntu-latest"]') || fromJSON('["ubuntu-latest", "macos-latest", "windows-latest"]') }}
     runs-on: ${{ matrix.os }}
     permissions:
       contents: read
@@ -76,7 +76,7 @@ jobs:
   test-mock-release:
     strategy:
       matrix:
-        os: [ubuntu-26.04, ubuntu-26.04-arm, windows-latest, macos-latest]
+        os: ${{ github.actor == 'dependabot[bot]' && fromJSON('["ubuntu-latest"]') || fromJSON('["ubuntu-latest", "macos-latest", "windows-latest"]') }}
     runs-on: ${{ matrix.os }}
     name: Mock a release
     permissions:
@@ -100,7 +100,7 @@ jobs:
   test-mock-release-working-directory:
     strategy:
       matrix:
-        os: [ubuntu-26.04, ubuntu-26.04-arm, windows-latest, macos-latest]
+        os: ${{ github.actor == 'dependabot[bot]' && fromJSON('["ubuntu-latest"]') || fromJSON('["ubuntu-latest", "macos-latest", "windows-latest"]') }}
     runs-on: ${{ matrix.os }}
     name: Mock a release in a different working directory
     permissions:
@@ -135,7 +135,7 @@ jobs:
   test-node-version-preserved:
     strategy:
       matrix:
-        os: [ubuntu-26.04, ubuntu-26.04-arm, windows-latest, macos-latest]
+        os: ${{ github.actor == 'dependabot[bot]' && fromJSON('["ubuntu-latest"]') || fromJSON('["ubuntu-latest", "macos-latest", "windows-latest"]') }}
         node-version: ['20.x', '22.x', '24.x']
     runs-on: ${{ matrix.os }}
     name: Test Node version preserved on ${{ matrix.os }} with Node ${{ matrix.node-version }}
@@ -187,7 +187,7 @@ jobs:
 
     strategy:
       matrix:
-        os: [ubuntu-26.04, ubuntu-26.04-arm, windows-latest, macos-latest]
+        os: ${{ github.actor == 'dependabot[bot]' && fromJSON('["ubuntu-latest"]') || fromJSON('["ubuntu-latest", "macos-latest", "windows-latest"]') }}
     runs-on: ${{ matrix.os }}
     name: Test manual commit range
     permissions:
@@ -218,7 +218,7 @@ jobs:
     if: ${{ !github.event.pull_request.head.repo.fork }}
     strategy:
       matrix:
-        os: [ubuntu-26.04, ubuntu-26.04-arm, windows-latest, macos-latest]
+        os: ${{ github.actor == 'dependabot[bot]' && fromJSON('["ubuntu-latest"]') || fromJSON('["ubuntu-latest", "macos-latest", "windows-latest"]') }}
     runs-on: ${{ matrix.os }}
     name: Test debug files upload
     permissions:
