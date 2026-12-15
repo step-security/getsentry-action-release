@@ -93,6 +93,18 @@ const expandSourcemapsEntry = (entry: string): string[] => {
 };
 
 /**
+ * Debug files are optional, but there may be several as a whitespace-separated list.
+ * Paths cannot contain spaces.
+ * @returns string[]
+ */
+export const getDebugFiles = (): string[] => {
+  return core
+    .getInput('debug_files')
+    .split(/\s+/)
+    .filter(file => file.length > 0);
+};
+
+/**
  * Source maps are optional, but there may be several as a space-separated list.
  * Entries with glob patterns (e.g. `build/*.map`) are expanded to the matching paths.
  * `url_prefix` takes one prefix for all entries, or one prefix per entry in the same order.
