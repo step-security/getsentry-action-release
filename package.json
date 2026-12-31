@@ -1,6 +1,6 @@
 {
   "name": "action-release",
-  "version": "3.9.1",
+  "version": "3.9.2",
   "private": true,
   "description": "GitHub Action for creating a release on Sentry",
   "main": "dist/index.js",
@@ -41,7 +41,7 @@
     "vitest": "^5.1.0"
   },
   "volta": {
-    "node": "24.22.3",
+    "node": "24.24.0",
     "yarn": "1.22.4"
   }
 }
