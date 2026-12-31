@@ -12,13 +12,8 @@ RUN export YARN_CACHE_FOLDER="$(mktemp -d)" \
 COPY . .
 RUN yarn build
 
-<<<<<<< 5ff1880120303f92ade98d6ba86158905065aa41
-FROM node:24.22.3-alpine AS app
-COPY package.json yarn.lock /getsentry-action-release/
-=======
 FROM node:24.24.0-alpine AS app
-COPY package.json yarn.lock /action-release/
->>>>>>> b159da98c0796fd157df04b8c89d24772d52983e
+COPY package.json yarn.lock /getsentry-action-release/
 # On the builder image, we install both types of dependencies rather than
 # just the production ones. This generates /getsentry-action-release/node_modules
 RUN export YARN_CACHE_FOLDER="$(mktemp -d)" \
