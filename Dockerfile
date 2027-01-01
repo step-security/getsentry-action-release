@@ -1,6 +1,6 @@
 # The multi stage set up *saves* up image size by avoiding the dev dependencies
 # required to produce dist/
-FROM node:24.24.0-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS builder
+FROM node:26.15.1-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS builder
 WORKDIR /app
 # This layer will invalidate upon new dependencies
 COPY package.json yarn.lock ./
@@ -12,7 +12,7 @@ RUN export YARN_CACHE_FOLDER="$(mktemp -d)" \
 COPY . .
 RUN yarn build
 
-FROM node:24.24.0-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS app
+FROM node:26.15.1-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS app
 COPY package.json yarn.lock /getsentry-action-release/
 # On the builder image, we install both types of dependencies rather than
 # just the production ones. This generates /getsentry-action-release/node_modules
